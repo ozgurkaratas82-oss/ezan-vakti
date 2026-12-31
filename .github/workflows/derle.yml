@@ -1,0 +1,26 @@
+name: Derle
+on:
+  push:
+    branches: [kaynak]
+permissions:
+  contents: write
+concurrency: derle
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-audit --no-fund && node src/derle.mjs yayin
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+      - run: |
+          cp -r yayin/. site/ && cd site
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          git commit -qm "Ezan Vakti yayinda" && git push || true
