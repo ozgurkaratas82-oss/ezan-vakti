@@ -16,7 +16,7 @@ gor.kemer=b64('temalar/tek10.jpg','image/jpeg');for(const n of ['tane','imame','
 fs.writeFileSync('Ezan Vakti.html',yap(stil.replace('FONT',b64(kurf,'font/woff2')),`window.EZAN_SIMGE=${JSON.stringify(b64('temalar/simge180.png','image/png'))};window.EZAN_HILAL=${JSON.stringify(b64('temalar/simge512.png','image/png'))};window.EZAN_GORSEL=${JSON.stringify(gor)};`+kod3+kod,''));
 console.log('önizleme',(fs.statSync('Ezan Vakti.html').size/1e6).toFixed(2)+' MB');
 /* ---- yayın klasörü ---- */
-const GOOGLE='';/* Google Cloud istemci kimliği */const SITE='https://ozgurkaratas82-oss.github.io/ezan-vakti/',O='yayin/';
+const GOOGLE='117950158144-8lj6icc6usdmni19071104gj7iecaspu.apps.googleusercontent.com';/* Google Cloud istemci kimliği */const SITE='https://ozgurkaratas82-oss.github.io/ezan-vakti/',O='yayin/';
 if(process.argv[2]==='yayin'){
   fs.rmSync(O,{recursive:true,force:true});for(const k of ['tema','vakit'])fs.mkdirSync(O+k,{recursive:true});
   for(const n of TS){fs.copyFileSync(`temalar/${n}.jpg`,`${O}tema/${n}.jpg`);fs.copyFileSync(`temalar/w${n}.jpg`,`${O}tema/w${n}.jpg`)}
