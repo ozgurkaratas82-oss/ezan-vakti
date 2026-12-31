@@ -1,12 +1,13 @@
-import {V,TR,ad,bul,yer,tarih,gun} from './vakit.js';
+import {V,TR,ad,bul,bulTam,dunya,yer,tarih,gun} from './vakit.js';
 import {HADIS,TECVIT,DINI,RAMAZAN} from './icerik.js';
 import SURE from './sureler.json';
 import * as S3 from './sahne.js';
 import geomagnetism from 'geomagnetism';
 const $=i=>document.getElementById(i),oku=(k,v)=>{try{return JSON.parse(localStorage.getItem('ezan.'+k))??v}catch(e){return v}},yaz=(k,v)=>{try{localStorage.setItem('ezan.'+k,JSON.stringify(v))}catch(e){}};
+const RENK={"1":"#474244,#4b3b31,#302622,#151315,#0a0d14","2":"#041020,#121f30,#1c222d,#131418,#040a11","3":"#3f4249,#302d2f,#292626,#252427,#0a0d13","4":"#281f18,#31251b,#291c13,#18110e,#060608","5":"#2d251e,#332a22,#342b22,#1e1717,#08060b","6":"#4b4442,#3c342f,#372b22,#281f1c,#0e0e10","7":"#403f45,#443832,#3c2d24,#1e191a,#070a10","8":"#0f182e,#141d34,#0b101e,#090d18,#030409","9":"#3b3a42,#3e3837,#2c221e,#161312,#05090e","10":"#3d3b40,#423731,#291f17,#272221,#0d0e14","11":"#0e162c,#111a31,#0f1527,#060912,#010205","12":"#0d1529,#11192f,#090d18,#090e1b,#020409"};/* her temanın bulanık renkleri */
 const G=window.EZAN_GORSEL,ODAK={1:38,2:38,3:50,4:48,5:50,6:40,7:30,8:50,9:38,10:50,11:30,12:50},TEMA={fajr:[11,2],sunrise:[3,6],dhuhr:[4,10],asr:[5,7],maghrib:[1,9],isha:[12,8]},tema=(v,kd)=>{const g=Math.floor(Date.parse(kd+'T12:00Z')/864e5),n=v==='dhuhr'&&new Date(kd+'T12:00Z').getUTCDay()===5?10:TEMA[v][g%2];return [n,ODAK[n]]};
 const P2={fajr:'Sabah Namazı',dhuhr:'Öğle Namazı',asr:'İkindi Namazı',maghrib:'Akşam Namazı',isha:'Yatsı Namazı'};
-let konum=oku('konum',{la:41.0082,lo:28.9784,key:'9541'}),P=yer(konum.key)||bul(41.0082,28.9784),sekme='vakit',gunler,gunKod='';
+let konum=oku('konum',{la:41.0082,lo:28.9784,key:'9541'}),P=yer(konum.key)||bul(41.0082,28.9784);if(P.key!==konum.key)dunya().then(()=>{const y=yer(konum.key);if(y){P=y;ciz.i='';calis()}},()=>{});let sekme='vakit',gunler,gunKod='';
 /* ---- vakitler ---- */
 const kod=d=>d.year+'-'+String(d.month).padStart(2,'0')+'-'+String(d.day).padStart(2,'0');
 function hesap(){const k=kod(tarih(P))+P.key;if(k!==gunKod){gunKod=k;gunler=[gun(P,0),gun(P,1)];return true}}
@@ -17,7 +18,7 @@ function ciz(){hesap();const s=Date.now(),b=gunler[0],bugun=kod(tarih(P)),A=V.ma
   $('kalan').textContent=[q/3600,q/60%60,q%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':');$('ssaat').textContent=(yarin?'Yarın ':'')+sira[1].printed;
   const imza=gunKod+k+yarin;if(imza!==ciz.i){ciz.i=imza;
     $('liste').innerHTML=A.map(([v,t])=>`<div class="${v===sira[0]&&!yarin?'on':t.instant<=s?'gec':''}"><span>${cuma&&v[0]==='dhuhr'?'Cuma':v[1]}</span><b>${t.printed}</b></div>`).join('');
-    const [n,x]=tema(k,rk),u=`url(${G[n]})`;$('resim').style.background=u+` ${x}% 50%/cover`;$('arka').style.backgroundImage=u;document.documentElement.style.setProperty('--rs',`url(${G[5]})`);
+    const [n,x]=tema(k,rk),u=`url(${G[n]})`;$('resim').style.background=u+` ${x}% 50%/cover`;$('arka').style.backgroundImage=`linear-gradient(${RENK[n]})`;document.documentElement.style.setProperty('--rs',`url(${G[5]})`);
     $('yer').textContent=ad(P);$('tarih').textContent=new Date(bugun+'T12:00Z').toLocaleDateString('tr-TR',{timeZone:'UTC',day:'numeric',month:'long',weekday:'long'});
     const d=DINI.find(d=>d[0]>=bugun);$('gunc').hidden=!d;if(d){const f=Math.round((new Date(d[0])-new Date(bugun))/864e5);$('gunc').textContent=f?`${d[1]} ${f} Gün Sonra`:`Bugün ${d[1]}`}}
 }
@@ -25,7 +26,9 @@ let saat;function calis(){clearTimeout(saat);if(document.hidden)return;if(sekme=
 /* ---- konum: açılışta kendiliğinden ---- */
 let sonKonum=0;
 function konumAl(){if(!kisi||byn===null||oku('elle',false))return;if(!navigator.geolocation){if(!konum.var)secAc(1);return}if(Date.now()-sonKonum<18e5)return;sonKonum=Date.now();
-  navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,lo=p.coords.longitude,y=bul(la,lo);if(!y)return;if(konum.var&&konum.key!==y.key){$('yyad').textContent='Yeni Yer: '+ad(y);$('yeniyer').hidden=false}konum={la,lo,key:y.key,var:1};yaz('konum',konum);P=y;ciz.i='';calis();if(sekme==='kible')kibleYaz();ayarTaze()},()=>{sonKonum=0;if(!konum.var)secAc(1)},{timeout:15000,maximumAge:18e5,enableHighAccuracy:true})}
+  const al=async p=>{const la=p.coords.latitude,lo=p.coords.longitude;let y;try{y=await bulTam(la,lo)}catch(e){sonKonum=0;return}if(!y)return;if(konum.var&&konum.key!==y.key){$('yyad').textContent='Yeni Yer: '+ad(y);$('yeniyer').hidden=false}konum={la,lo,key:y.key,var:1};yaz('konum',konum);P=y;ciz.i='';calis();if(sekme==='kible')kibleYaz();ayarTaze()},g=navigator.geolocation;
+  // önce hızlı konum, ardından tam konum
+  g.getCurrentPosition(p=>{al(p);if(p.coords.accuracy>150)g.getCurrentPosition(al,()=>{},{timeout:20000,maximumAge:0,enableHighAccuracy:true})},()=>g.getCurrentPosition(al,()=>{sonKonum=0;if(!konum.var)secAc(1)},{timeout:15000,maximumAge:18e5,enableHighAccuracy:true}),{timeout:4000,maximumAge:18e5,enableHighAccuracy:false})}
 function secAc(yok){$('snot').textContent=yok===1?'Konum Bulunamadı. Yerini Buradan Seç, Sonra Ayarlar’dan Değiştirebilirsin.':'';$('secici').hidden=false;ara('')}
 const duz=s=>s.toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g,c=>'cgiosuaiu'['çğıöşüâîû'.indexOf(c)]);
 function ara(m){const b=duz(m.trim()),r=TR.filter(p=>duz(ad(p)).startsWith(b)).slice(0,60);$('ssonuc').innerHTML=`<button class="kutu" data-k="oto"><strong>Konumumu Kendiliğinden Bul</strong></button>`+r.map(p=>`<button class="kutu" data-k="${p.key}"><strong>${ad(p)}</strong></button>`).join('')}
@@ -47,14 +50,23 @@ const kal=()=>{const c=oku('gunesk',null);return c&&Date.now()-c.t<36e5?c.f:null
 function kibleYaz(){const k=kKonum(),a=ay_();kAci=kibleAci(k);sapma=a.sapma??otoSapma(k);$('kyer').textContent=k.el?'Elle Girilen Konum':ad(P);$('kderece').textContent=kAci.toFixed(1).replace('.',',')+'°';if(!yonVar){$('kdurum').textContent='Kuzeyden Saat Yönünde. Telefonu Düz Tut.';S3.kible(kAci,0,false)}}
 function yon(e){let h=e.webkitCompassHeading;if(h==null&&e.absolute&&e.alpha!=null)h=360-e.alpha;if(h==null||h<0||sekme!=='kible')return;yonVar=true;sonYon=h;const c=kal(),ha=e.webkitCompassAccuracy;h=(h+(c??sapma)+720)%360;$('kyonum').textContent=Math.round(h)%360+'°';const f=((kAci-h+540)%360)-180,guven=c!=null||ha==null||(ha>=0&&ha<=15),t=guven&&Math.abs(f)<=(yon.t?3:2);
   $('kible').classList.toggle('tamam',t);$('kdurum').textContent=!guven?'Pusula Şaştı. Metalden Uzaklaş, Telefonu Havada 8 Çizerek Oynat.':t?'Kıbleye Döndün'+(c!=null?', Güneşle Doğrulandı':''):f>0?`Sağa Dön, ${Math.round(f)}°`:`Sola Dön, ${Math.round(-f)}°`;
-  if(t&&!yon.t)navigator.vibrate?.(40);yon.t=t;S3.kible(kAci,h,t)}
+  if(t&&!yon.t)titret();yon.t=t;S3.kible(kAci,h,t)}
+// Kıble bulununca: Android'de titreşim, iPhone'da anahtar titreşimi; iOS 26.5 sonrası Apple bunu kapattığı için ayrıca hoparlörden kalın "vın vın"
+let ses=null;const sesAcik=()=>oku('kses',true);
+function sesHazir(){if(!sesAcik())return;try{if(navigator.audioSession)navigator.audioSession.type='playback';ses??=new (window.AudioContext||window.webkitAudioContext)();if(ses.state!=='running')ses.resume()}catch(e){}}
+function sesUyu(){try{ses?.suspend()}catch(e){}}
+const anahtar=document.createElement('label');anahtar.innerHTML='<input type="checkbox" switch tabindex="-1">';anahtar.setAttribute('aria-hidden','true');anahtar.style.cssText='position:fixed;left:0;top:0;opacity:0;pointer-events:none;z-index:-1';document.body.append(anahtar);
+function titret(){if(Date.now()-(titret.z||0)<1500)return;titret.z=Date.now();const d=!!navigator.vibrate&&navigator.vibrate([180,90,180]);if(!d)for(const t of [0,90,180,360,450])setTimeout(()=>anahtar.click(),t);
+  if(!d&&ses&&sesAcik()){try{if(ses.state!=='running')ses.resume();const b=ses.currentTime+.02;for(const a of [0,.27]){const g=ses.createGain();g.gain.setValueAtTime(0,b+a);g.gain.linearRampToValueAtTime(.9,b+a+.015);g.gain.setValueAtTime(.9,b+a+.16);g.gain.linearRampToValueAtTime(0,b+a+.19);g.connect(ses.destination);for(const [f,s] of [[155,.5],[310,.3]]){const o=ses.createOscillator(),k=ses.createGain();o.type='triangle';o.frequency.value=f;k.gain.value=s;o.connect(k).connect(g);o.start(b+a);o.stop(b+a+.2)}}}catch(e){}}}
+window.EZAN_TEST.titret=titret;
 const sayi=v=>{const x=parseFloat(String(v).replace(',','.'));return Number.isFinite(x)?x:null};
 function ayarCiz(not=''){const k=kKonum(),a=ay_(),g=gunes(Date.now(),k),s=kibleSaati(k);
   $('kaic').innerHTML=`<div class="kutu"><strong>Güneşle Doğrula</strong><p class="an">Pusulayı metal ve mıknatıs şaşırtır, güneşi şaşırtamaz. Açık havada telefonu düz tut, üst kenarını güneşin altındaki ufka çevir, düğmeye bas. Güneşe doğrudan bakma. Düzeltme 1 saat geçerlidir.</p><button class="dug" id="kgunes">${g.yuk<3?'Güneş Şu An Uygun Değil':'Üst Kenar Güneşe Dönük'}</button></div>
 <div class="kutu"><strong>Bugünün Kıble Saati${s?': '+s:''}</strong><p class="an">${s?'Tam bu saatte güneş kıble yönündedir. Dik duran bir çubuğun gölgesi, kıblenin tam tersini gösterir.':'Bugün güneş gündüz kıble yönünden geçmiyor.'}</p></div>
-<div class="kutu"><strong>Elle Gir</strong><p class="an">Boş bıraktıkların kendiliğinden hesaplanır.</p><div class="alan"><label>Enlem<input id="kla" inputmode="text" value="${a.la??''}" placeholder="${konum.la.toFixed(5)}"></label><label>Boylam (Meridyen)<input id="klo" inputmode="text" value="${a.lo??''}" placeholder="${konum.lo.toFixed(5)}"></label><label>Manyetik Sapma (°)<input id="ksa" inputmode="text" value="${a.sapma??''}" placeholder="${otoSapma(k).toFixed(1)}"></label><label>Kıble Açısı<input value="${kibleAci(k).toFixed(2)}°" readonly></label></div><button class="dug" id="kkaydet">Kaydet</button><button class="dug" id="koto" style="background:#ffffff22;color:#fff">Otomatiğe Dön</button></div><p class="an" role="status" style="text-align:center;color:var(--v)">${not}</p>`}
+<div class="kutu"><strong>Kıble Bulununca Titreşim</strong><p class="an">Kıbleye dönünce telefon titrer. Titreşimi kapatan iPhone’larda aynı anda kısa, kalın bir titreşim sesi gelir ve ekranın çevresi yeşil yanar.</p><button class="dug" id="kdene">Dene</button><button class="dug" id="ksesd" style="background:#ffffff22;color:#fff">${sesAcik()?'Sesi Kapat':'Sesi Aç'}</button></div><div class="kutu"><strong>Elle Gir</strong><p class="an">Boş bıraktıkların kendiliğinden hesaplanır.</p><div class="alan"><label>Enlem<input id="kla" inputmode="text" value="${a.la??''}" placeholder="${konum.la.toFixed(5)}"></label><label>Boylam (Meridyen)<input id="klo" inputmode="text" value="${a.lo??''}" placeholder="${konum.lo.toFixed(5)}"></label><label>Manyetik Sapma (°)<input id="ksa" inputmode="text" value="${a.sapma??''}" placeholder="${otoSapma(k).toFixed(1)}"></label><label>Kıble Açısı<input value="${kibleAci(k).toFixed(2)}°" readonly></label></div><button class="dug" id="kkaydet">Kaydet</button><button class="dug" id="koto" style="background:#ffffff22;color:#fff">Otomatiğe Dön</button></div><p class="an" role="status" style="text-align:center;color:var(--v)">${not}</p>`}
 $('kayarac').onclick=()=>{ayarCiz();$('kayar').hidden=false};$('kkapat').onclick=()=>{$('kayar').hidden=true;kibleYaz()};
 $('kaic').onclick=e=>{const i=e.target.id;if(i==='kgunes'){const g=gunes(Date.now(),kKonum());if(g.yuk<3)return ayarCiz('Güneş ufkun üstündeyken dene.');if(sonYon==null)return ayarCiz('Pusula verisi yok. Önce Kıble sayfasında pusula iznini ver.');yaz('gunesk',{f:((g.az-sonYon+540)%360)-180,t:Date.now()});ayarCiz('Pusula güneşe göre düzeltildi.')}
+  if(i==='kdene'){sesHazir();titret.z=0;titret();return}if(i==='ksesd'){yaz('kses',!sesAcik());sesAcik()?sesHazir():sesUyu();return ayarCiz()}
   if(i==='koto'){yaz('kible',{});yaz('gunesk',null);ayarCiz('Otomatik ayarlara dönüldü.')}
   if(i==='kkaydet'){const la=sayi($('kla').value),lo=sayi($('klo').value),sa=sayi($('ksa').value);if((la==null)!==(lo==null))return $('kaic').lastChild.textContent='Enlem ve boylamı birlikte gir.';if(la!=null&&(Math.abs(la)>89||Math.abs(lo)>180)||sa!=null&&Math.abs(sa)>60)return $('kaic').lastChild.textContent='Girilen değer sınırların dışında.';yaz('kible',{la,lo,sapma:sa});ayarCiz('Kaydedildi.')}};
 async function pusula(ac){const D=window.DeviceOrientationEvent;if(!D)return;const ad='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation';window.removeEventListener(ad,yon);if(!ac)return;
@@ -94,13 +106,13 @@ $('daha').onclick=e=>{if(e.target.id==='cikis'){kisi=null;yaz('kisi',null);sec('
 const I={vakit:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',kible:'<path d="M12 3v18M12 3l5 8-5 10-5-10z"/>',sure:'<path d="M12 6c-2.5-2-5.5-2-9-1.5v14C6.500 18 9.500 18 12 20c2.500-2 5.500-2 9-1.500v-14C17.500 4 14.500 4 12 6zM12 6v14"/>',tesbih:'<circle cx="12" cy="4" r="1.800"/><circle cx="18" cy="7" r="1.800"/><circle cx="19" cy="13" r="1.800"/><circle cx="6" cy="7" r="1.800"/><circle cx="5" cy="13" r="1.800"/><path d="M8 17l4 2 4-2M12 19v3"/>',daha:'<rect x="4" y="4" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="2"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="2"/>'};
 $('nav').innerHTML=[['vakit','Vakitler'],['kible','Kıble'],['sure','Sureler'],['tesbih','Tesbih'],['daha','Keşfet']].map(([k,a])=>`<button data-k="${k}"><svg viewBox="0 0 24 24">${I[k]}</svg>${a}</button>`).join('');
 function sec(k){sekme=k;for(const s of document.querySelectorAll('section'))s.classList.toggle('on',s.id===k);for(const b of $('nav').children)b.classList.toggle('on',b.dataset.k===k);pusula(k==='kible');S3.gizle();
-  if(k==='kible'){if(!S3.goster('kible',$('ksahne')))$('ksahne').textContent='';kibleYaz()}if(k==='tesbih')tAc();if(k==='daha')daha('');calis()}
-$('nav').onclick=e=>{const b=e.target.closest('button');if(b)sec(b.dataset.k)};
+  if(k==='kible'){S3.goster('kible',$('ksahne'));kibleYaz()}if(k==='tesbih')tAc();if(k==='daha')daha('');calis()}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='kible')sesHazir();else sesUyu();sec(b.dataset.k)};
 addEventListener('resize',()=>{if(!$('oku').hidden)sigdir();if(sekme==='kible')S3.boyut($('ksahne'));if(sekme==='tesbih')S3.boyut($('tsahne'))});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){calis();konumAl();yenile()}});addEventListener('online',()=>yenile());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sesUyu();else{if(sekme==='kible')sesHazir();calis();konumAl();yenile()}});addEventListener('online',()=>yenile());
 /* ---- internet gelince kendini yeniler ---- */
 let kayit;function yenile(){kayit?.update().catch(()=>{})}
-if('serviceWorker' in navigator&&isSecureContext&&window.EZAN_SITE){const vardi=!!navigator.serviceWorker.controller;let y=false;navigator.serviceWorker.register('sw.js').then(k=>{kayit=k});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(vardi&&!y){y=true;const t=()=>$('oku').hidden&&$('secici').hidden&&sekme==='vakit'?location.reload():setTimeout(t,4000);t()}})}
+if('serviceWorker' in navigator&&isSecureContext&&window.EZAN_SITE){const vardi=!!navigator.serviceWorker.controller;let y=false;const kur=()=>navigator.serviceWorker.register('sw.js').then(k=>{kayit=k});vardi?kur():addEventListener('load',()=>setTimeout(kur,2500));navigator.serviceWorker.addEventListener('controllerchange',()=>{if(vardi&&!y){y=true;const t=()=>$('oku').hidden&&$('secici').hidden&&sekme==='vakit'?location.reload():setTimeout(t,4000);t()}})}
 /* ---- giriş: Aile Oyunları'ndaki Google düğmesi; ad Google'dan gelir, sunucu yok ---- */
 let kisi=oku('kisi',null),tc=null;const GID=window.EZAN_GOOGLE||'',gYaz=t=>$('gnot').textContent=t;
 function girdi(k){kisi=k;yaz('kisi',k);gYaz('Hoş Geldin '+k.ad);setTimeout(girisBitti,700)}
