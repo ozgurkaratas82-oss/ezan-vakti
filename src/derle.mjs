@@ -36,6 +36,7 @@ if(process.argv[2]==='yayin'){
   fs.writeFileSync(O+'sw.js',`const A='ezan-${surum}',L=['./','uygulama.js?${surum}','kible.js?${surum}','kuran.woff2','manifest.json','simge180.png','tema/tane.webp','tema/imame.webp','tema/ornek.jpg','tema/yuzuk.webp','tema/yuzukb.webp',${TS}].map(x=>typeof x==='number'?'tema/'+x+'.jpg':x);
 self.oninstall=e=>e.waitUntil(caches.open(A).then(c=>c.addAll(L.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting()));
 self.onactivate=e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==A).map(x=>caches.delete(x)))).then(()=>clients.claim()));
+self.onnotificationclick=e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(l=>l[0]?l[0].focus():clients.openWindow('./')))};
 self.onfetch=e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(caches.match(e.request,{ignoreSearch:e.request.mode==='navigate'}).then(r=>r||fetch(e.request).then(y=>{if(y.ok&&e.request.url.includes('/dunya.js')){const k=y.clone();caches.open(A).then(c=>c.put(e.request,k))}return y})))};`);
   console.log('yayın',TR.length,'yer, sürüm',surum);
 }
