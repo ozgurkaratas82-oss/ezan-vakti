@@ -1,5 +1,5 @@
 //EZAN widget: siteden gelir, telefonda saklanır, internetsiz çalışır
-const SITE='__SITE__',UYG=SITE.replace('https:','webapp:')/* ana ekrandaki uygulamayı açar */,YERLER=__YERLER__;
+const SITE='__SITE__',UYG='shortcuts://run-shortcut?name=Ezan%20Vakti'/* telefondaki Ezan Vakti kestirmesi uygulamayı açar */,YERLER=__YERLER__;
 const V=[['İmsak','Sabah Namazı Vakti'],['Güneş','Sabah Namazı Vakti Çıktı'],['Öğle','Öğle Namazı Vakti'],['İkindi','İkindi Namazı Vakti'],['Akşam','Akşam Namazı Vakti'],['Yatsı','Yatsı Namazı Vakti']],TEMA=[[11,2],[3,6],[4,10],[5,7],[1,9],[12,8]],TS=[1,2,3,4,5,6,7,8,9,10,11,12],tn=(k,d)=>k===2&&d.getDay()===5?10:TEMA[k][Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%2];
 const fm=FileManager.local(),KL=fm.joinPath(fm.documentsDirectory(),'ezan');if(!fm.fileExists(KL))fm.createDirectory(KL,true);const yol=a=>fm.joinPath(KL,a);
 const iki=n=>String(n).padStart(2,'0'),saat=d=>iki(d.getHours())+':'+iki(d.getMinutes()),kod=d=>d.getFullYear()+'-'+iki(d.getMonth()+1)+'-'+iki(d.getDate());
@@ -32,8 +32,8 @@ async function resimli(){const b=args.notification.userInfo,h=yol('tema_w'+b.t+'
 async function deneme(ad){const h=yol('deneme2');if(fm.fileExists(h))return;const n=new Notification(),d=new Date(Date.now()+8000);n.identifier='ezandeneme';bildir(n,2,d,ad);n.subtitle='Deneme: Bildirimler Çalışıyor';n.setTriggerDate(d);await n.schedule();fm.writeString(h,'1')}
 async function bildirim(j,ad){const e=(await Notification.allPending()).filter(n=>n.threadIdentifier==='ezan').map(n=>n.identifier);const L=[];
   for(let i=0;i<11&&L.length<60;i++){const t=gun(j,i);if(t)t.forEach((d,k)=>{if(d>new Date()&&L.length<60)L.push([d,k])})}
-  const yeni=new Set(L.map(([d,k])=>'ezan4-'+d.getTime()+'-'+ad)),sil=e.filter(x=>!yeni.has(x)),varolan=new Set(e);if(sil.length)await Notification.removePending(sil);
-  for(const [d,k] of L){const id='ezan4-'+d.getTime()+'-'+ad;if(varolan.has(id))continue;const n=new Notification();n.identifier=id;n.threadIdentifier='ezan';bildir(n,k,d,ad);n.setTriggerDate(d);await n.schedule()}}
+  const yeni=new Set(L.map(([d,k])=>'ezan5-'+d.getTime()+'-'+ad)),sil=e.filter(x=>!yeni.has(x)),varolan=new Set(e);if(sil.length)await Notification.removePending(sil);
+  for(const [d,k] of L){const id='ezan5-'+d.getTime()+'-'+ad;if(varolan.has(id))continue;const n=new Notification();n.identifier=id;n.threadIdentifier='ezan';bildir(n,k,d,ad);n.setTriggerDate(d);await n.schedule()}}
 const gorunum=()=>{const p=String(args.widgetParameter||'').trim().toLowerCase();if(p)return p[0]==='s'?'siyah':p[0]==='k'?'kemerli':'resimli';const h=yol('gorunum');return fm.fileExists(h)?fm.readString(h):'resimli'};
 async function sekil(a){const h=yol('tema_'+a+'.jpg');if(!fm.fileExists(h))try{await indir('tema/'+a+'.jpg',true)}catch(e){}return fm.fileExists(h)?Image.fromFile(h):null}
 const kalan=i=>i===1?'Sabahın Çıkmasına Kalan':V[i][0]+' Vaktine Kalan',kisa=i=>i===1?'Sabah Çıkışı':V[i][0];
