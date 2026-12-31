@@ -1,4 +1,4 @@
-const A='ezan-dba5a41d',L=['./','uygulama.js?dba5a41d','kible.js?dba5a41d','kuran.woff2','manifest.json','simge180.png','tema/tane.webp','tema/imame.webp','tema/ornek.jpg','tema/yuzuk.webp','tema/yuzukb.webp',1,2,3,4,5,6,7,8,9,10,11,12].map(x=>typeof x==='number'?'tema/'+x+'.jpg':x);
+const A='ezan-8671e836',L=['./','uygulama.js?8671e836','kible.js?8671e836','kuran.woff2','manifest.json','simge180.png','tema/tane.webp','tema/imame.webp','tema/ornek.jpg','tema/yuzuk.webp','tema/yuzukb.webp',1,2,3,4,5,6,7,8,9,10,11,12].map(x=>typeof x==='number'?'tema/'+x+'.jpg':x);
 self.oninstall=e=>e.waitUntil(caches.open(A).then(c=>c.addAll(L.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting()));
 self.onactivate=e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==A).map(x=>caches.delete(x)))).then(()=>clients.claim()));
 self.onnotificationclick=e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(l=>l[0]?l[0].focus():clients.openWindow('./')))};
