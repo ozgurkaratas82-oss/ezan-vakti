@@ -109,7 +109,9 @@ function sec(k){sekme=k;for(const s of document.querySelectorAll('section'))s.cl
   if(k==='kible'){S3.goster('kible',$('ksahne'));kibleYaz();titGor()}if(k==='tesbih')tAc();if(k==='daha')daha('');calis()}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;sec(b.dataset.k)};
 addEventListener('resize',()=>{if(!$('oku').hidden)sigdir();if(sekme==='kible')S3.boyut($('ksahne'));if(sekme==='tesbih')S3.boyut($('tsahne'))});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){calis();konumAl();yenile()}});addEventListener('online',()=>yenile());
+// Çıkıp geri girince hep Vakitler açılır; yalnız widget kurulumunda Scriptable'a gidip gelirken sayfa kalır
+let cikti=0;const basaDon=()=>{const s=(Date.now()-cikti)/1000;if(!cikti||s<3||(sekme==='daha'&&dsay==='widget'&&s<600))return;for(const i of ['oku','secici','kayar'])$(i).hidden=true;if(sekme!=='vakit')sec('vakit')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cikti=Date.now();else{basaDon();calis();konumAl();yenile()}});addEventListener('online',()=>yenile());
 /* ---- internet gelince kendini yeniler ---- */
 let kayit;function yenile(){kayit?.update().catch(()=>{})}
 if('serviceWorker' in navigator&&isSecureContext&&window.EZAN_SITE){const vardi=!!navigator.serviceWorker.controller;let y=false;const kur=()=>navigator.serviceWorker.register('sw.js').then(k=>{kayit=k});vardi?kur():addEventListener('load',()=>setTimeout(kur,2500));navigator.serviceWorker.addEventListener('controllerchange',()=>{if(vardi&&!y){y=true;const t=()=>$('oku').hidden&&$('secici').hidden&&sekme==='vakit'?location.reload():setTimeout(t,4000);t()}})}
