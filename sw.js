@@ -1,4 +1,4 @@
-const A='ezan-523643fd',L=['./','uygulama.js?523643fd','kuran.woff2','manifest.json','simge180.png','tema/tane.webp','tema/imame.webp','tema/ornek.jpg','tema/yuzuk.webp','tema/yuzukb.webp',1,2,3,4,5,6,7,8,9,10,11,12].map(x=>typeof x==='number'?'tema/'+x+'.jpg':x);
+const A='ezan-ab8cf642',L=['./','uygulama.js?ab8cf642','kuran.woff2','manifest.json','simge180.png','tema/tane.webp','tema/imame.webp','tema/ornek.jpg','tema/yuzuk.webp','tema/yuzukb.webp',1,2,3,4,5,6,7,8,9,10,11,12].map(x=>typeof x==='number'?'tema/'+x+'.jpg':x);
 self.oninstall=e=>e.waitUntil(caches.open(A).then(c=>c.addAll(L.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting()));
 self.onactivate=e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==A).map(x=>caches.delete(x)))).then(()=>clients.claim()));
 self.onfetch=e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(caches.match(e.request,{ignoreSearch:e.request.mode==='navigate'}).then(r=>r||fetch(e.request)))};
