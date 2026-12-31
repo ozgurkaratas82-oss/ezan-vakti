@@ -1,0 +1,10 @@
+s=open("uyg/simdi.py").read();exec(s[:s.rindex("with P() as p:")])
+A=[('Telefon','📞','#4cd964,#23a93b'),('Mesajlar','💬','#5be36b,#1fae3c'),('Kamera','📷','#d9dce2,#9da3ad'),('Fotoğraflar','🖼️','#ffffff,#dfe3ea'),('Takvim','📅','#ffffff,#e4e6ea'),('Saat','⏰','#30323a,#101116'),('Harita','🗺️','#bfe3b4,#7fbf8e'),('Notlar','📝','#fff3b8,#ffd84f'),('Müzik','🎵','#ff6d8a,#e2264d'),('Hava','⛅','#5db4ff,#1d6fd8'),('Posta','✉️','#5cc0ff,#1c7cf0'),('Ayarlar','⚙️','#c9ccd3,#80858f'),('Cüzdan','👛','#3a3d46,#17181d'),('Dosyalar','📁','#ffffff,#dbe7f7')]
+def app(i):n,e,c=A[i];return f"<span class=a><b style='background:linear-gradient({c})'>{e}</b><em>{n}</em></span>"
+ez=f"<span class=a><img src='{ic}'><em>Ezan Vakti</em></span>"
+def tl(ad,bg,k):
+    return f"<section><h2>{ad}</h2><div class=dis><div class=t style='background:{bg}'><div class=ust><b>10:29</b><span class=ada></span><b class=pil><u></u></b></div><div class=iz><div class=wk>{k}<em>Scriptable</em></div>{app(4)}{app(5)}{app(6)}{app(7)}{ez}{''.join(app(i) for i in (8,9,10,11,12,13))}</div><div class=dok>{''.join(app(i) for i in (0,1,2,3))}</div></div></div></section>"
+X="<style>.iz{display:grid;grid-template-columns:repeat(4,60px);justify-content:space-between;row-gap:20px}.wk{grid-column:1/3;grid-row:1/3;width:158px;text-align:center}.wk .w{margin-left:-7px}.wk em,.a em{display:block;color:#fff;font:500 11.5px Inter;margin-top:5px;white-space:nowrap;text-shadow:0 1px 3px #000a}.a{width:60px;text-align:center}.a b{display:grid;place-items:center;width:60px;height:60px;border-radius:15px;font-size:32px;font-weight:400}.a img{width:60px;height:60px;border-radius:15px;display:block}.dok em{display:none}.a em{margin-left:-8px;margin-right:-8px}div.w{box-sizing:border-box!important;text-align:left}</style>"
+with P() as p:
+    g=p.chromium.launch().new_page(viewport={'width':1360,'height':960},device_scale_factor=2)
+    g.set_content(CSS+X+"<main>"+tl('Resimli',mv,kt('k',0))+tl('Siyah',mv,kt('k',1))+tl('Kemerli','#000',tek)+"</main>");g.wait_for_timeout(1300);g.screenshot(path='Kucuk Widget Ana Ekranda.png',full_page=True)
