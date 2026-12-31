@@ -118,7 +118,7 @@ let kisi=oku('kisi',null),tc=null;const GID=window.EZAN_GOOGLE||'',gYaz=t=>$('gn
 function girdi(k){kisi=k;yaz('kisi',k);gYaz('Hoş Geldin '+k.ad);setTimeout(girisBitti,700)}
 function girisBitti(){if(byn!==null){$('giris').hidden=true;konumAl();return}girisGor();$('ggoogle').hidden=true;$('gsec').hidden=false;$('gbay').src=G.yuzuk;$('gbayan').src=G.yuzukb;gYaz('Zikirmatik Yüzüğün Buna Göre Gelir')}
 $('gsec').onclick=e=>{const b=e.target.closest('button');if(!b)return;byn=b.dataset.b==='1';yaz('bayan',byn);girisBitti()};
-function girisGor(){$('giris').hidden=false;$('giris').style.backgroundImage=`url(${G[1]})`;$('gsimge').src=window.EZAN_SIMGE}
+function girisGor(){$('giris').hidden=false;$('gsimge').src=window.EZAN_HILAL}
 function gHazir(){if(!GID||tc||document.querySelector('[data-gsi]'))return;const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.dataset.gsi=1;s.onerror=()=>{s.remove();gYaz('Giriş İçin İnternet Gerekir')};
   s.onload=()=>{tc=google.accounts.oauth2.initTokenClient({client_id:GID,scope:'openid email profile',prompt:'select_account',error_callback:()=>gYaz('Giriş Yapılmadı, Yeniden Dene'),callback:t=>{if(!t?.access_token){gYaz('Giriş Yapılmadı, Yeniden Dene');return}gYaz('Giriş Yapılıyor');
     fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+t.access_token}}).then(r=>r.ok?r.json():Promise.reject()).then(u=>girdi({ad:u.given_name||u.name||u.email,tam:u.name||'',posta:u.email||'',foto:/^https:\/\//.test(u.picture||'')?u.picture:''})).catch(()=>gYaz('Google’a Ulaşılamadı, Yeniden Dene'))}})};document.head.appendChild(s)}
